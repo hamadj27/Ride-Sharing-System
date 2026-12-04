@@ -327,31 +327,24 @@ public class RideSharingSystem implements IRideSharingSystem {
 	// duplicates. If any check fails nothing changes. Returns the new ride ID, or -1.
 	public int scheduleSharedRide(String pickupLocation, String dropoffLocation, ITimeSlot timeSlot, int[] riderIds, int driverId) {
         if (pickupLocation == null || dropoffLocation == null || timeSlot == null || riderIds == null) return -1;
-        LinkedList<IRider> riders = new LinkedList<>();
-        int validRiders = 0;
+        IBST<Integer, IRider> riders = new BST<>();
         for(int i = 0; i < riderIds.length; i++) {
             if (!ridersByID.findKey(riderIds[i])) return -1;
 
             IRider rider = ridersByID.retrieve();
-
-            riders.findFirst();
-            while(riders.retrieve() != null) {
-                if (rider.compareTo(riders.retrieve()) == 0) return -1;
-                riders.findNext();
-            }
-            riders.insert(rider);
-            validRiders++;
+            if (!riders.insert(rider.getId(), rider)) return -1;
         }
-        if (validRiders < 2) return -1;
+        if (riders.size() < 2) return -1;
 
         if (!driversByID.findKey(driverId)) return -1;
         IDriver driver = driversByID.retrieve();
-
         if (driver.getSchedule().findKey(timeSlot)) return -1;
-        riders.findFirst();
-        while(riders.retrieve() != null) {
-            if (riders.retrieve().getSchedule().findKey(timeSlot)) return -1;
-            riders.findNext();
+
+        LinkedList<IRider> ridersList = riders.inOrder();
+        ridersList.findFirst();
+        while(ridersList.retrieve() != null) {
+            if (ridersList.retrieve().getSchedule().findKey(timeSlot)) return -1;
+            ridersList.findNext();
         }
 
         IRide ride = new SharedRide(riders, Ride.latestRideId++, driver, pickupLocation, dropoffLocation, timeSlot);
@@ -365,10 +358,10 @@ public class RideSharingSystem implements IRideSharingSystem {
         ridesByPickupLocation.retrieve().insert(ride.getRideId(), ride);
 
         driver.getSchedule().insert(timeSlot, ride);
-        riders.findFirst();
-        while(riders.retrieve() != null) {
-            riders.retrieve().getSchedule().insert(timeSlot, ride);
-            riders.findNext();
+        ridersList.findFirst();
+        while(ridersList.retrieve() != null) {
+            ridersList.retrieve().getSchedule().insert(timeSlot, ride);
+            ridersList.findNext();
         }
         return ride.getRideId();
 
