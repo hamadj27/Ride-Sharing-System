@@ -1,22 +1,21 @@
+
 public abstract class Ride implements IRide {
 
     static int latestRideId = 1000;
 
     private final int rideId;
-    private IDriver driver;
-    private String pickupLocation;
-    private String dropoffLocation;
-    private IDateTime pickupTime;
-    private IDateTime dropoffTime;
+    private final IDriver driver;
+    private final String pickupLocation;
+    private final String dropoffLocation;
+    private final ITimeSlot timeSlot;
 
     public Ride(int rideId, IDriver driver, String pickupLocation,
-                String dropoffLocation, IDateTime pickupTime, IDateTime dropoffTime) {
+                String dropoffLocation, ITimeSlot timeSlot) {
         this.rideId = rideId;
         this.driver = driver;
         this.pickupLocation = pickupLocation;
         this.dropoffLocation = dropoffLocation;
-        this.pickupTime = pickupTime;
-        this.dropoffTime = dropoffTime;
+        this.timeSlot = timeSlot;
     }//big o is 1
 
     @Override
@@ -24,15 +23,9 @@ public abstract class Ride implements IRide {
         return rideId;
     }//big o is 1
 
-
     @Override
     public IDriver getDriver() {
         return driver;
-    }//big o is 1
-
-    @Override
-    public void setDriver(IDriver driver) {
-        this.driver = driver;
     }//big o is 1
 
     @Override
@@ -41,28 +34,13 @@ public abstract class Ride implements IRide {
     }//big o is 1
 
     @Override
-    public void setPickupLocation(String pickupLocation) {
-        this.pickupLocation = pickupLocation;
-    }//big o is 1
-
-    @Override
     public String getDropoffLocation() {
         return dropoffLocation;
     }//big o is 1
 
     @Override
-    public void setDropoffLocation(String dropoffLocation) {
-        this.dropoffLocation = dropoffLocation;
-    }//big o is 1
-
-    @Override
-    public IDateTime getPickupTime() {
-        return pickupTime;
-    }//big o is 1
-
-    @Override
-    public IDateTime getDropoffTime() {
-        return dropoffTime;
+    public ITimeSlot getTimeSlot() {
+        return timeSlot;
     }//big o is 1
 
     @Override
@@ -70,23 +48,16 @@ public abstract class Ride implements IRide {
 
     @Override
     public int compareTo(IRide other) {
-        return this.pickupLocation.compareTo(other.getPickupLocation());
-    }//big o is n
+        return Integer.compare(this.rideId, other.getRideId());
+    }//big o is 1
 
     @Override
     public String toString() {
         return "Ride ID: " + rideId +
                 ", Pickup Location: " + pickupLocation +
                 ", Dropoff Location: " + dropoffLocation +
-                ", Pickup Time: " + pickupTime +
-                ", Dropoff Time: " + dropoffTime +
+                ", Pickup Time: " + timeSlot.getStart() +
+                ", Dropoff Time: " + timeSlot.getEnd() +
                 ", Driver: " + driver;
     }
-
-
-
-
-
-
-
 }
