@@ -28,6 +28,109 @@ public class RideSharingSystem implements IRideSharingSystem {
         ridesByPickupDate = new BST<>();
     }
 
+
+    // This method load riders in a balanced tree (THIS IS FOR THE BONUS REQUIREMENT AND NOT USED IN main.java)
+    public int BONUSLoadRidersFromCSV(String ridersFilePath) {
+        if (ridersFilePath == null) return -1;
+        LinkedList<IRider> list = new LinkedList<>();
+        int count = 0;
+
+        try (BufferedReader bf = new BufferedReader(new FileReader(ridersFilePath))) {
+            String s;
+            while ((s = bf.readLine()) != null) {
+                try {
+                    String[] ss = s.split(",");
+                    if (ss.length < 5) continue;
+
+                    int id = Integer.parseInt(ss[0].trim());
+                    String name = ss[1].trim();
+                    String email = ss[2].trim();
+                    String phone = ss[3].trim();
+                    String homeCity = ss[4].trim();
+
+                    list.insert(new Rider(id, name, phone, email, homeCity));
+                    count++;
+                } catch (Exception e) {
+                }
+            }
+        } catch (IOException e) {
+            return -1;
+        }
+
+        if (count == 0) return 0;
+
+        IRider[] arr = new IRider[count];
+        list.findFirst();
+        for (int i = 0; i < count; i++) {
+            arr[i] = list.retrieve();
+            if (!list.last()) list.findNext();
+        }
+
+        return insertBalancedRiders(arr, 0, count - 1);
+    }
+
+    private int insertBalancedRiders(IRider[] arr, int low, int high) {
+        if (low > high) return 0;
+        int mid = (low + high) / 2;
+        int added = addRider(arr[mid]) ? 1 : 0;
+        added += insertBalancedRiders(arr, low, mid - 1);
+        added += insertBalancedRiders(arr, mid + 1, high);
+        return added;
+    }
+
+
+    // This method load drivers in a balanced tree (THIS IS FOR THE BONUS REQUIREMENT AND NOT USED IN main.java)
+    public int BONUSLoadDriversFromCSV(String driversFilePath) {
+        if (driversFilePath == null) return -1;
+        LinkedList<IDriver> list = new LinkedList<>();
+        int count = 0;
+
+        try (BufferedReader bf = new BufferedReader(new FileReader(driversFilePath))) {
+            String s;
+            while ((s = bf.readLine()) != null) {
+                try {
+                    String[] ss = s.split(",");
+                    if (ss.length < 5) continue;
+
+                    int id = Integer.parseInt(ss[0].trim());
+                    String name = ss[1].trim();
+                    String phone = ss[2].trim();
+                    String vehiclePlate = ss[3].trim();
+                    VehicleType vehicleType = VehicleType.valueOf(ss[4].trim().toUpperCase());
+
+                    list.insert(new Driver(id, name, phone, vehiclePlate, vehicleType));
+                    count++;
+                } catch (Exception e) {
+                }
+            }
+        } catch (IOException e) {
+            return -1;
+        }
+
+        if (count == 0) return 0;
+
+        IDriver[] arr = new IDriver[count];
+        list.findFirst();
+        for (int i = 0; i < count; i++) {
+            arr[i] = list.retrieve();
+            if (!list.last()) list.findNext();
+        }
+
+        return insertBalancedDrivers(arr, 0, count - 1);
+    }
+
+    private int insertBalancedDrivers(IDriver[] arr, int low, int high) {
+        if (low > high) return 0;
+        int mid = (low + high) / 2;
+        int added = addDriver(arr[mid]) ? 1 : 0;
+        added += insertBalancedDrivers(arr, low, mid - 1);
+        added += insertBalancedDrivers(arr, mid + 1, high);
+        return added;
+    }
+
+
+
+    
     // skips lines that cannot be parsed or added, and returns
 	// the number of records added, or -1 if the file cannot be opened.
     public int loadRidersFromCSV(String ridersFilePath) {
